@@ -15,7 +15,7 @@
 | ส่วน | อยู่ที่ไหน | หมายเหตุ |
 |---|---|---|
 | เว็บสาธารณะ | Vercel (Hobby, ฟรี) | โฟลเดอร์ `web/` ได้ URL `https://<ชื่อ>.vercel.app` เพราะยังไม่ได้อนุมัติค่าโดเมน |
-| ฐานข้อมูล | Neon (Free) | PostgreSQL 17, region AWS Singapore, 1 GB |
+| ฐานข้อมูล | Neon (Free) | PostgreSQL 18 (project จริงสร้างเป็นรุ่น 18 ส่วนบนเครื่องใช้ 17 และ migration ใช้ได้ทั้งสองรุ่น), region AWS Singapore, 1 GB |
 | importer | เครื่องผู้ดูแล | เชื่อมต่อ Neon ผ่าน `.env.neon` |
 | หน้า Admin | เครื่องผู้ดูแลเท่านั้น | ไม่ deploy ขึ้น Vercel (บน Vercel `/admin` ตอบ 404) |
 | Backup | เครื่องผู้ดูแล | `deploy/backup-neon.sh` + ย้อนข้อมูลได้ 6 ชั่วโมงใน Neon |
@@ -27,7 +27,7 @@
 Claude สมัครบัญชีและใส่รหัสผ่านแทนไม่ได้ ผู้ดูแลต้องทำขั้นต่อไปนี้เอง
 
 1. สมัคร **Neon** (Free) ที่ https://neon.com
-2. สร้าง project ชื่อ `openstate` เลือก **PostgreSQL 17** และ region **AWS Asia Pacific (Singapore)** ซึ่งเปลี่ยนภายหลังไม่ได้
+2. สร้าง project ชื่อ `openstate` เลือก PostgreSQL รุ่นที่ Neon เสนอ (project จริงเป็นรุ่น 18) และ region **AWS Asia Pacific (Singapore)** ซึ่งเปลี่ยนภายหลังไม่ได้
 3. เปิด Connection details แล้วปิด "Connection pooling" เพื่อให้ได้ URL ตรง (ไม่มี `-pooler`) และคัดลอก connection string ของ owner role ที่ลงท้ายด้วย `sslmode=require`
 4. สร้างไฟล์ `.env.neon` ที่ราก repo แล้วใส่บรรทัดเดียวนี้
 

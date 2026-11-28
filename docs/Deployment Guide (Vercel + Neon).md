@@ -104,6 +104,16 @@ npx vercel@65.16.0 deploy --prod
 
 `web/vercel.json` ขอให้ Function รันที่ `sin1` (สิงคโปร์) **ยังไม่ได้ยืนยันว่า Hobby ใช้ค่านี้ได้** หลัง deploy ให้เปิด Project → Settings → Functions เพื่อดู region ถ้าเป็น `iad1` (สหรัฐฯ) เว็บยังใช้งานได้ แต่จะช้าลงเพราะฐานข้อมูลอยู่สิงคโปร์
 
+### 5.1 วิธีที่ใช้จริง (29 พ.ย. 2569): เชื่อม GitHub ผ่าน dashboard
+
+ติดตั้งจริงด้วยการ import repository `openstate2000/OpenState` ใน dashboard ของ Vercel (project `open-state`, Root Directory = `web`) แทนการใช้ CLI ทุกครั้งที่ push ขึ้น `main` Vercel จะ deploy ใหม่เอง
+
+การตั้งตัวแปร: Settings → Environments → Production → Environment Variables → **Add Environment Variable** แล้วเพิ่ม 3 ตัวตามข้อ 5 ทีละตัว จากนั้น **Redeploy** เพราะค่าที่เพิ่มใหม่จะมีผลหลัง deploy ใหม่เท่านั้น
+
+**ห้ามใช้ปุ่ม "Import .env" กับไฟล์ `.env.neon`** เพราะจะอัปโหลดรหัสผ่านเจ้าของฐานข้อมูลและรหัสผ่านของ Admin ขึ้น Vercel ไปด้วย
+
+ผลจริง: Function รันที่ `sin1` (สิงคโปร์) ตามที่ `vercel.json` กำหนด ซึ่งยืนยันว่า Hobby ใช้ region นี้ได้
+
 ## 6. เชื่อมการล้างแคชหลัง publish
 
 แก้ `.env.neon` ให้ชี้ URL จริง

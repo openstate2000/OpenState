@@ -1,0 +1,19 @@
+# SITE_ADDRESS is the domain (Caddy then gets and renews the HTTPS certificate
+# and redirects http to https), or ":80" for a local test without TLS.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# The admin dashboard is never served through the public proxy.
+	@admin path /admin /admin/*
+	respond @admin 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy web:3000
+}

@@ -1,0 +1,96 @@
+# Production stack on the project VPS (Architecture 7.2).
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Only Caddy publishes ports to the internet. The admin dashboard listens on
+# 127.0.0.1:3001 and is reached through `ssh -L 3001:127.0.0.1:3001 <server>`.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openstate
+      POSTGRES_USER: openstate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?set WEB_DB_PASSWORD in .env}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?set ADMIN_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openstate -d openstate"]
+      interval: 10s
+      retries: 10
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WEB_DATABASE_URL: postgres://openstate_web:${WEB_DB_PASSWORD}@db:5432/openstate
+    logging: *logging
+
+  admin:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_MODE: "1"
+      WEB_DATABASE_URL: postgres://openstate_web:${WEB_DB_PASSWORD}@db:5432/openstate
+      ADMIN_DATABASE_URL: postgres://openstate_admin:${ADMIN_DB_PASSWORD}@db:5432/openstate
+    ports:
+      - "127.0.0.1:3001:3000"
+    logging: *logging
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env, e.g. openstate.example or :80 for a test}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.28
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://openstate:${POSTGRES_PASSWORD}@db:5432/openstate?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+    volumes:
+      - ./db:/db:ro
+
+  importer:
+    build: ./importer
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://openstate:${POSTGRES_PASSWORD}@db:5432/openstate
+    volumes:
+      - ./data:/repo/data
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

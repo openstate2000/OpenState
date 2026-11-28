@@ -1,0 +1,28 @@
+# Secrets
+.env
+
+# Raw source files are not committed; see data/manifest.json (Architecture OI-003)
+data/raw/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+.next-admin/
+next-env.d.ts
+
+# Local tools
+tools/
+tsconfig.tsbuildinfo
+
+# Database backups
+backups/
+
+# Neon / Vercel connection settings (never committed)
+.env.neon
+.vercel/

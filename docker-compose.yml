@@ -1,0 +1,36 @@
+# Local development stack (Architecture 7.1). Production services
+# (web, proxy, backup) are added in Milestone 2.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: openstate
+      POSTGRES_USER: openstate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?set WEB_DB_PASSWORD in .env}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?set ADMIN_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openstate -d openstate"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.28
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://openstate:${POSTGRES_PASSWORD}@db:5432/openstate?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+    volumes:
+      - ./db:/db
+
+volumes:
+  db-data:

@@ -7,11 +7,11 @@
   --link: #1f5fa8;
   --accent: #8a3b12;
   --tone-0: #2f5d8a;
-  --tone-1: #c0772b;
-  --tone-2: #4f8a5b;
+  --tone-1: #9a5414;
+  --tone-2: #3d6e47;
   --tone-3: #8c4f7d;
-  --tone-4: #b9a034;
-  --tone-5: #5f7f90;
+  --tone-4: #76661a;
+  --tone-5: #4d6878;
   --segment-gap: #ffffff;
   --segment-text: #ffffff;
   color-scheme: light;
@@ -265,13 +265,16 @@ h2 {
 
 .facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  /* Labels can hold long plan/output names, so they wrap instead of widening the page. */
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
   gap: 2px 16px;
   margin: 12px 0 0;
 }
 
 .facts dt {
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .facts dd {

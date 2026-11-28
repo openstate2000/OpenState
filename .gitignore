@@ -26,3 +26,7 @@ backups/
 # Neon / Vercel connection settings (never committed)
 .env.neon
 .vercel/
+
+# Playwright output
+test-results/
+playwright-report/

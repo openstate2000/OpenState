@@ -87,6 +87,13 @@ cd web
 npm test
 ```
 
+ทดสอบ accessibility (axe), การใช้งานด้วยคีย์บอร์ด และความกว้างจอ 375/768/1280 px ด้วย Playwright กับเว็บและฐานข้อมูลบนเครื่อง (ครั้งแรกต้องรัน `npx playwright install chromium` ซึ่งดาวน์โหลดประมาณ 750 MB)
+
+```bash
+cd web
+npm run test:e2e
+```
+
 ## License
 
 [MIT](LICENSE)

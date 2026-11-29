@@ -61,12 +61,14 @@ describe("home page (TC-WEB-001)", () => {
 
 describe("chart readable without colour (TC-WEB-004)", () => {
   it("gives every bar segment a text row with name, amount and share", () => {
-    const segments = html.match(/class="segment /g) ?? [];
+    const bars = html.match(/class="bar-fill"/g) ?? [];
     const rows = html.match(/<th scope="row">/g) ?? [];
-    expect(segments.length).toBe(data.ministries.length + data.budgetGroups.length);
-    expect(rows.length).toBe(segments.length);
+    expect(bars.length).toBe(data.ministries.length + data.budgetGroups.length);
+    expect(rows.length).toBe(bars.length);
+    // Bars are decoration; the numbers are text in the same row.
+    expect(html).toContain('<span class="bar" aria-hidden="true">');
     expect(html).toContain("18.48%");
-    expect(html).toContain("ดูตัวเลขของแต่ละส่วนในตารางด้านล่าง");
+    expect(html).toContain("ความยาวแท่งเทียบกับรายการที่มากที่สุดในตารางนี้");
   });
 });
 

@@ -12,12 +12,15 @@ export const STAGE_LABEL = {
 export function Header() {
   return (
     <header className="site-header">
-      <p className="brand">
-        <Link href="/">
-          เปิดรัฐ <span lang="en">OpenState</span>
-        </Link>
-      </p>
-      <p className="tagline">ข้อมูลงบประมาณแผ่นดินจากแหล่งทางการ อ่านง่าย ตรวจสอบได้</p>
+      <div className="brand-block">
+        <p className="brand">
+          <Link href="/">
+            <span className="brand-mark" aria-hidden="true">฿</span>
+            เปิดรัฐ <span lang="en">OpenState</span>
+          </Link>
+        </p>
+        <p className="tagline">ข้อมูลงบประมาณแผ่นดินจากแหล่งทางการ อ่านง่าย ตรวจสอบได้</p>
+      </div>
       <nav aria-label="เมนูหลัก" className="site-nav">
         <Link href="/">ภาพรวม</Link>
         <Link href="/about-data">ข้อมูลและวิธีการ</Link>
@@ -55,7 +58,7 @@ export function UnavailableView() {
 /** Source and dates for the published version (FR-010, FR-011). */
 export function SourceBlock({ version }: { version: PublishedVersion }) {
   return (
-    <section aria-labelledby="source-heading" className="source">
+    <section aria-labelledby="source-heading" className="source panel">
       <h2 id="source-heading">แหล่งข้อมูล</h2>
       <dl>
         <dt>หน่วยงานที่เผยแพร่</dt>

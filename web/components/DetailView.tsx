@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { RoundingNote, ShareTable, StackedBar, withShares } from "@/components/shares";
+import { RoundingNote, ShareTable, withShares } from "@/components/shares";
 import { AmountTypeNote, Header, SourceBlock } from "@/components/site";
 import type { BudgetNode, Glossary, LevelType, NodePage } from "@/lib/data";
 import { nodeHref } from "@/lib/data";
@@ -64,7 +64,7 @@ function ItemTable({ page }: { page: NodePage }) {
   const href = nodeHref(version.fiscalYear, node.pathKey);
   const activityTotal = parseAmount(node.amount);
   return (
-    <section aria-labelledby="items-heading">
+    <section aria-labelledby="items-heading" className="panel">
       <h2 id="items-heading">รายการงบประมาณ</h2>
       <p className="explain">
         ทั้งหมด {node.lineCount.toLocaleString("en-US")} รายการ แสดงทีละไม่เกิน 50 รายการ ตามลำดับแถวในไฟล์ต้นทาง
@@ -122,8 +122,8 @@ export function DetailView({ page, glossary }: { page: NodePage; glossary: Gloss
       <Header />
       <Breadcrumb page={page} />
 
-      <section aria-labelledby="node-heading" className="total">
-        <p className="level">
+      <section aria-labelledby="node-heading" className="hero">
+        <p className="eyebrow">
           {LEVEL_LABEL[node.levelType]}
           {node.sourceCode ? ` · รหัส ${node.sourceCode}` : ""} · ปีงบประมาณ พ.ศ. {version.fiscalYear}
         </p>
@@ -137,12 +137,11 @@ export function DetailView({ page, glossary }: { page: NodePage; glossary: Gloss
       </section>
 
       {children.length > 0 ? (
-        <section aria-labelledby="children-heading">
+        <section aria-labelledby="children-heading" className="panel">
           <h2 id="children-heading">จำแนกตาม{childLabel}</h2>
           <p className="explain">
             {children.length.toLocaleString("en-US")} {childLabel} สัดส่วนคิดจากยอดของ{LEVEL_LABEL[node.levelType]}นี้
           </p>
-          <StackedBar rows={children} label={`แผนภูมิแท่งสัดส่วนงบประมาณราย${childLabel}`} />
           <ShareTable
             rows={children}
             caption={`งบประมาณราย${childLabel} เรียงจากมากไปน้อย`}

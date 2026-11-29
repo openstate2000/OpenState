@@ -4,12 +4,6 @@ import { Term } from "@/components/Term";
 import type { AmountRow, Glossary } from "@/lib/data";
 import { formatBaht, formatMillionBaht, formatShare, parseAmount, shareBasisPoints, sumOfShares } from "@/lib/format";
 
-// Segments narrower than this get no number inside the bar; the table
-// below lists every segment as text (FR-004, NFR-011).
-const MIN_LABELLED_SHARE = 300n; // 3.00%
-// On narrow screens only segments from this share up keep their number.
-const MIN_LABELLED_SHARE_NARROW = 600n; // 6.00%
-
 export interface ShareRow extends AmountRow {
   rank: number;
   satang: bigint;
@@ -36,23 +30,20 @@ export function RoundingNote({ rows }: { rows: ShareRow[] }) {
   );
 }
 
-export function StackedBar({ rows, label }: { rows: ShareRow[]; label: string }) {
-  return (
-    <div className="stacked-bar" role="img" aria-label={`${label} ดูตัวเลขของแต่ละส่วนในตารางด้านล่าง`}>
-      {rows.map((row) => (
-        <div
-          key={row.code}
-          className={`segment tone-${(row.rank - 1) % 6}${row.share !== null && row.share < MIN_LABELLED_SHARE_NARROW ? " minor" : ""}`}
-          style={{ flexGrow: Number(row.satang / 100n) }}
-          title={`${row.rank}. ${row.name}: ${formatMillionBaht(row.satang)} (${formatShare(row.share)})`}
-        >
-          {row.share !== null && row.share >= MIN_LABELLED_SHARE ? <span>{row.rank}</span> : null}
-        </div>
-      ))}
-    </div>
-  );
+/** Bar length in percent of the largest row, so small rows stay comparable. */
+function barWidth(row: ShareRow, largest: bigint): string {
+  if (largest === 0n) {
+    return "0%";
+  }
+  const tenths = (row.satang * 1000n) / largest; // 0..1000
+  return `${Math.max(Number(tenths) / 10, 0.4)}%`;
 }
 
+/**
+ * Ranked horizontal bar chart and table in one (FR-002, FR-004). Every bar
+ * sits next to its name, amount and share as text, so nothing depends on
+ * colour or on matching a legend (NFR-011).
+ */
 export function ShareTable({
   rows,
   caption,
@@ -66,12 +57,16 @@ export function ShareTable({
   shareHeader?: string;
   glossary?: Glossary;
 }) {
+  const largest = rows.reduce((max, r) => (r.satang > max ? r.satang : max), 0n);
   return (
     <table className="share-table">
-      <caption>{caption}</caption>
+      <caption>
+        {caption}
+        <span className="exact">ความยาวแท่งเทียบกับรายการที่มากที่สุดในตารางนี้</span>
+      </caption>
       <thead>
         <tr>
-          <th scope="col">ลำดับ</th>
+          <th scope="col" className="rank">ลำดับ</th>
           <th scope="col">{nameHeader}</th>
           <th scope="col" className="num">จำนวนเงิน</th>
           <th scope="col" className="num">{shareHeader}</th>
@@ -80,10 +75,7 @@ export function ShareTable({
       <tbody>
         {rows.map((row) => (
           <tr key={row.code}>
-            <td>
-              <span className={`swatch tone-${(row.rank - 1) % 6}`} aria-hidden="true" />
-              {row.rank}
-            </td>
+            <td className="rank">{row.rank}</td>
             <th scope="row">
               {row.href ? (
                 <Link href={row.href}>{row.name}</Link>
@@ -94,12 +86,15 @@ export function ShareTable({
               ) : (
                 row.name
               )}
+              <span className="bar" aria-hidden="true">
+                <span className="bar-fill" style={{ width: barWidth(row, largest) }} />
+              </span>
             </th>
             <td className="num">
               {formatMillionBaht(row.satang)}
               <span className="exact">{formatBaht(row.satang)}</span>
             </td>
-            <td className="num">{formatShare(row.share)}</td>
+            <td className="num share">{formatShare(row.share)}</td>
           </tr>
         ))}
       </tbody>

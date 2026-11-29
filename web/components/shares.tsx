@@ -43,6 +43,10 @@ function barWidth(row: ShareRow, largest: bigint): string {
  * Ranked horizontal bar chart and table in one (FR-002, FR-004). Every bar
  * sits next to its name, amount and share as text, so nothing depends on
  * colour or on matching a legend (NFR-011).
+ *
+ * Rows that lead to a detail page are clickable anywhere: the single link in
+ * the name cell is stretched over the row with CSS, so keyboard and screen
+ * reader users still meet one ordinary link per row.
  */
 export function ShareTable({
   rows,
@@ -74,7 +78,7 @@ export function ShareTable({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.code}>
+          <tr key={row.code} className={row.href ? "linked" : undefined}>
             <td className="rank">{row.rank}</td>
             <th scope="row">
               {row.href ? (
@@ -94,7 +98,14 @@ export function ShareTable({
               {formatMillionBaht(row.satang)}
               <span className="exact">{formatBaht(row.satang)}</span>
             </td>
-            <td className="num share">{formatShare(row.share)}</td>
+            <td className="num share">
+              {formatShare(row.share)}
+              {row.href ? (
+                <span className="row-arrow" aria-hidden="true">
+                  ›
+                </span>
+              ) : null}
+            </td>
           </tr>
         ))}
       </tbody>

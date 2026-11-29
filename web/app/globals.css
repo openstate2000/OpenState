@@ -304,6 +304,52 @@ h2 {
   background: var(--bar);
 }
 
+/* Whole-row links */
+
+.share-table tr.linked {
+  position: relative;
+  cursor: pointer;
+}
+
+.share-table tr.linked th a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link covers the whole row, so any part of it can be clicked or tapped. */
+.share-table tr.linked th a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.share-table tr.linked:hover th a {
+  color: var(--link);
+}
+
+.share-table tr.linked:has(a:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+.share-table tr.linked a:focus-visible {
+  outline: none;
+}
+
+.row-arrow {
+  display: inline-block;
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.share-table tr.linked:hover .row-arrow {
+  color: var(--link);
+  transform: translateX(2px);
+}
+
 /* Source */
 
 .source dl {
@@ -431,27 +477,23 @@ h2 {
   white-space: nowrap;
 }
 
-/* Chromium renders <details> as a block even with display: inline, which broke sentences. */
-.term {
-  display: inline-block;
-  max-width: 100%;
-}
-
-.term summary {
+.term-trigger {
   display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
   cursor: help;
-  list-style: none;
   text-decoration: underline dotted;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
-.term summary::-webkit-details-marker {
-  display: none;
-}
-
-.term summary:focus-visible {
-  outline: 2px solid var(--link);
+.term-trigger:focus-visible {
+  outline: 3px solid var(--link);
   outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .term-mark {
@@ -462,18 +504,33 @@ h2 {
   color: var(--link);
 }
 
-.term[open] .term-body {
-  display: block;
-  margin: 6px 0 8px;
-  padding: 10px 14px;
+/* Native popover: shown in the top layer, centred, closed with Esc or a click outside. */
+.term-popover {
+  width: min(28rem, calc(100vw - 32px));
+  margin: auto;
+  padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.9rem;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+  font-size: 0.95rem;
   font-weight: 400;
-  --link: var(--link-base);
-  --muted: inherit;
+  line-height: 1.6;
+}
+
+.term-popover::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+
+.term-popover a {
+  color: var(--link-base);
+}
+
+.term-title,
+.term-text {
+  display: block;
+  margin-bottom: 8px;
 }
 
 .glossary div {

@@ -30,3 +30,6 @@ backups/
 # Playwright output
 test-results/
 playwright-report/
+
+# Usability test responses (personal data; keep out of the public repo)
+usability/*.csv

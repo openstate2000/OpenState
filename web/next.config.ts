@@ -21,7 +21,20 @@ if (extraEnv) {
   }
 }
 
+// Same headers Caddy adds on the VPS (deploy/Caddyfile), so Vercel gets them too.
+// No Content-Security-Policy yet: Next.js inline scripts would need nonces.
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // The admin instance builds into its own folder so both dev servers can run at once.
   distDir: process.env.ADMIN_MODE === "1" ? ".next-admin" : ".next",
   // Docker images use the standalone server; Vercel builds its own output.

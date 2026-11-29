@@ -94,6 +94,16 @@ cd web
 npm run test:e2e
 ```
 
+วัดความเร็ว (LCP บนมือถือจำลองเน็ตช้า) และทดสอบโหลด 20 ผู้ใช้ 60 วินาที
+
+```bash
+cd web
+node e2e/perf/lcp.mjs https://open-state-tau.vercel.app
+node e2e/perf/load.mjs https://open-state-tau.vercel.app 20 60
+```
+
+การทดสอบกับผู้ใช้: [docs/Usability Test Kit.md](docs/Usability%20Test%20Kit.md)
+
 ## License
 
 [MIT](LICENSE)
